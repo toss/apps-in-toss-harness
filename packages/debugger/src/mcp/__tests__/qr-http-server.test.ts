@@ -3933,8 +3933,9 @@ describe('startQrHttpServer — 동시 세션의 대시보드', () => {
     const a = await startQrHttpServer(() => state, { dashboardPort: basePort, projectLabel: 'a' });
     const b = await startQrHttpServer(() => state, { dashboardPort: basePort, projectLabel: 'b' });
     try {
-      expect(a.port).toBe(basePort);
-      expect(b.port).toBe(basePort + 1);
+      // 러너의 다른 연결이 base 근처 포트를 먼저 잡을 수 있어 정확한 번호 대신 순서만 본다.
+      expect(a.port).toBeGreaterThanOrEqual(basePort);
+      expect(b.port).toBeGreaterThan(a.port);
       expect(dashboardCookieForPort(a.port)).not.toBe(dashboardCookieForPort(b.port));
       const own = await fetch(`http://127.0.0.1:${b.port}/`);
       expect(own.status).toBe(200);
