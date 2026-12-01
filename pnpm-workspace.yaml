@@ -60,6 +60,10 @@ overrides:
   # 체인의 uuid 8.3.2만 해당(request는 v4만 호출해 취약 API에는 도달하지 않지만 alert 해소를 위해
   # 고정). 부모 한정이라 다른 uuid 사용처는 건드리지 않는다. 11.x는 CJS require를 그대로 지원한다.
   "@cypress/request>uuid": 11.1.1
+  # cross-spawn: GHSA-ghv9-86vm-4v8m(critical, >=7.0.0 <7.1.0, patched 7.1.0). @modelcontextprotocol/sdk
+  # → cross-spawn 체인(debugger의 dependencies)이라 CI audit 스텝(`--audit-level high`)이 막힌다(2026-12-01).
+  # 7.x 최신 7.1.2로 고정. 발행 tarball은 npm-shrinkwrap.json 번들이 같은 버전을 담는다.
+  cross-spawn: 7.1.2
 
 # 각 패키지의 단독 repo 시절 pnpm-workspace.yaml(allowBuilds 설정)을 병합한 것.
 allowBuilds:
@@ -77,5 +81,9 @@ allowBuilds:
 # - blockExoticSubdeps: 전이 의존성이 git·tarball URL을 가리키는 것을 막는다(직접 의존성만 허용).
 # - strictDepBuilds: allowBuilds에 없는 빌드 스크립트 패키지가 생기면 설치를 실패시킨다.
 minimumReleaseAge: 10080
+# 한시 예외(2026-12-01): cross-spawn 7.1.0~7.1.2가 2026-11-28~29에 발행돼 7일 기준에 걸린다. critical advisory
+# GHSA-ghv9-86vm-4v8m의 패치 버전이라 7.1.2만 올린다. 2026-12-06 이후에는 이 항목을 지워도 된다.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
 blockExoticSubdeps: true
 strictDepBuilds: true
