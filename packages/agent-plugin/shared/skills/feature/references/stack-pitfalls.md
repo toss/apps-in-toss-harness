@@ -73,8 +73,10 @@ JS 소스만 쟀고 TS 로더, dev 서버, 실기기는 미확인이다.
   1회. 진입점 절은 2026-11-26 SDK 소스로 갱신):
   - 진입점(SDK 소스 재확인 2026-11-26): 설치된 SDK 패키지에 `Editor/AITBatchBuild.cs`가 있으면 공개
     진입점 `AppsInToss.Editor.AITBatchBuild.Build`를 쓴다. 패키지에 `Documentation~/BatchBuild.md`가 있으면
-    그 문서가 이 절보다 우선이다. 어느 릴리스부터 들어갔는지는 확인하지 못했으니 버전으로 추측하지 말고
-    파일이 있는지로 판단한다.
+    그 문서가 이 절보다 우선이다. 패키지에 그 문서가 없으면 SDK 저장소의
+    [batchmode 빌드 안내](https://github.com/toss/apps-in-toss-unity-sdk/blob/main/Documentation~/BatchBuild.md)를
+    보되, main 기준이라 설치된 버전과 다를 수 있으니 옵션은 설치된 `AITBatchBuild.cs`로 확인한다. 어느
+    릴리스부터 들어갔는지는 확인하지 못했으니 버전으로 추측하지 말고 파일이 있는지로 판단한다.
 
     ```bash
     Unity -batchmode -nographics -projectPath <프로젝트> -buildTarget WebGL \
