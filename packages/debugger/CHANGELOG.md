@@ -1,5 +1,11 @@
 # @apps-in-toss/debugger
 
+## 0.5.2
+
+### Patch Changes
+
+- 런타임 의존성 `ws`를 8.23.0으로 올렸습니다. 8.22.x 이하는 GHSA-37g9-w4hg-h9qr(high) 영향 범위로, 자동 pong 응답이 쌓이면 relay의 WebSocket 서버 메모리가 소진될 수 있었습니다.
+
 ## 0.5.1
 
 ### Patch Changes
