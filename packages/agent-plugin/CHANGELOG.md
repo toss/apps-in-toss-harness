@@ -1,5 +1,13 @@
 # @apps-in-toss/agent-plugin
 
+## 0.4.3
+
+### Patch Changes
+
+- skill이 배선하는 debugger를 0.5.1로 올렸다. cross-spawn 보안 패치, 대시보드 탭 재사용과 QR 자동 재발급, `get_status`의 `keyAgent`가 담긴 버전이다.
+- Unity SDK에 생긴 batchmode 빌드 진입점 `AITBatchBuild.Build`를 `feature`의 스택 함정 문서와 `test-on-device`의 Unity 빌드 안내에 반영했다. 설치된 SDK 패키지에 `Editor/AITBatchBuild.cs`가 있으면 그 진입점으로 빌드하고, 성공 여부는 결과 JSON(`ait-build/ait-build-result.json`)의 `success`와 `aitPath`로 판정한다. 진입점이 없는 SDK에서는 예전처럼 메뉴 빌드나 프로젝트 진입점 추가 중에서 고르게 한다.
+- `feature`의 스택 함정 문서 Unity 명령줄 빌드 절에 SDK 저장소의 batchmode 빌드 안내(`Documentation~/BatchBuild.md`) 링크를 달았다. 설치된 패키지에 그 문서가 없을 때 참고하고, 옵션은 설치된 `AITBatchBuild.cs`로 확인한다.
+
 ## 0.4.2
 
 ### Patch Changes
