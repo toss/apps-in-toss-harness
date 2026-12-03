@@ -24,6 +24,8 @@ codex mcp login ait-console
 
 Right after installing, both MCP servers show up in `codex mcp list` (the docs MCP shows `Auth` as `Unsupported` since it needs none; the console MCP shows `Not logged in` until you authorize).
 
+In Codex mode of the ChatGPT desktop app, step 3 happens in the UI. In Settings > MCP servers, click Authenticate next to `ait-console` and a sign-in page opens in your browser. Set up in MCP settings next to `Ait-console` on the plugin page takes you to the same screen.
+
 Two things differ from Claude Code.
 
 - The slash-command namespace (`/ait:<verb>`) does not carry over. Codex auto-migrates a plugin's commands into skills, but `new` is dropped by that migration, since its body relies on `$ARGUMENTS` substitution.

@@ -24,6 +24,8 @@ codex mcp login ait-console
 
 설치 직후 `codex mcp list`에 MCP 서버 2개가 바로 나타납니다(문서 MCP는 인증 불필요라 `Auth`가 `Unsupported`, 콘솔 MCP는 인가 전까지 `Not logged in`으로 표시).
 
+ChatGPT 데스크톱 앱의 Codex 모드에서는 3)을 화면에서 합니다. Settings > MCP servers에서 `ait-console`의 Authenticate를 누르면 브라우저에 로그인 창이 열립니다. 플러그인 화면에서 `Ait-console` 옆의 Set up in MCP settings를 눌러도 같은 화면으로 갑니다.
+
 Claude Code와 다른 점이 둘 있습니다.
 
 - 슬래시 명령 네임스페이스(`/ait:<verb>`)가 그대로 오지 않습니다. Codex는 플러그인의 명령을 skill로 자동 변환하지만 본문에서 `$ARGUMENTS` 치환을 쓰는 `new`는 변환에서 빠집니다.
