@@ -1291,7 +1291,7 @@ export function createDebugServer(deps: DebugServerDeps): Server {
       const keyNote =
         signingKey === null
           ? ''
-          : `\n\n서명 키: 지문 ${keyFingerprint(signingKey.publicKey)}. 이 기기의 relay 키 하나를 모든 프로젝트·세션이 함께 쓰므로, 이 기기에서 빌드한 번들이면 폴더와 관계없이 지문이 같아야 합니다.`;
+          : `\n\n서명 키: 지문 ${keyFingerprint(signingKey.publicKey)}. 이 기기의 relay 키 하나를 모든 프로젝트·세션이 함께 쓰므로, 이 기기에서 빌드한 번들이면 폴더와 관계없이 지문이 같아야 합니다. CI·다른 PC·다른 사용자 계정에서 빌드한 번들은 지문이 달라 폰에서 거부되니 이 기기에서 다시 빌드해 올리세요.`;
       // 마지막 텍스트 블록 끝에 붙인다(블록 수는 그대로).
       const withCompatNote = (result: McpResult): McpResult => {
         let lastText = -1;

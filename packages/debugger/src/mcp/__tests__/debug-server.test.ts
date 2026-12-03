@@ -570,6 +570,7 @@ describe('start_attach — client compatibility', () => {
         expect(result.isError).toBeFalsy();
         const text = getContent(result).at(-1)!.text!;
         expect(text).toContain(`서명 키: 지문 ${keyFingerprint(SIGNING)}`);
+        expect(text).toContain('다른 사용자 계정에서 빌드한 번들은 지문이 달라 폰에서 거부');
         expect(text).not.toContain(SIGNING);
       });
 

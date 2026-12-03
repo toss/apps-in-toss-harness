@@ -214,8 +214,8 @@ const DEV_TOOL_DEFINITIONS = [
           type: 'boolean',
           description:
             'Skip the check that the debug build uploaded last (recorded in .ait-debug-deployments.json) ' +
-            'was built with a compatible debugger-client. Pass true only when the phone bundle is known to be ' +
-            'current (e.g. uploaded from another machine). Default false.',
+            'was built with a compatible debugger-client. It does not make a bundle built on another machine attach ' +
+            '(the phone still refuses its key). Default false.',
         },
       },
       required: [],

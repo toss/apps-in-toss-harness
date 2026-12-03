@@ -162,6 +162,8 @@ describe('staleBundleMessage', () => {
     expect(text).toContain('/ait:test-on-device');
     expect(text).toContain('skipBundleCheck: true');
     expect(text).not.toContain('/work');
+    expect(text).not.toContain('다른 PC에서 올린 경우');
+    expect(text).toContain('이 기기에서 다시 빌드해 올리세요');
   });
 
   it('explains the older-record case', () => {

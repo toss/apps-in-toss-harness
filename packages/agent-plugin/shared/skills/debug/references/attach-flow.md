@@ -13,9 +13,9 @@
    (`/ait:setup-debugger` → 번들 재빌드·재업로드 → `start_attach`)를 돌려준다. 그 오류를 사용자에게 그대로 전하고
    먼저 처리한다. "실패할 수 있다"며 QR을 먼저 보이지 않는다. 같은 검사가 빌드 산출물(`dist/`, `*.ait`)과 마지막 디버그 빌드 기록
 (`.ait-debug-deployments.json`)에도 걸린다. 클라이언트를 옮기거나 올렸다면 `start_attach` 전에 `/ait:test-on-device`로
-디버그 빌드를 다시 올리는 것이 규칙이다. 폰 번들이 이미 최신임을 알 때만 `skipBundleCheck: true`를 쓴다. 번들 안에 debugger 키가 없거나 만료됐거나
+디버그 빌드를 다시 올리는 것이 규칙이다. 이 기기에서 올린 번들이 이미 최신임을 알 때만 `skipBundleCheck: true`를 쓴다(다른 PC·CI에서 올린 번들에는 쓰지 않는다). 번들 안에 debugger 키가 없거나 만료됐거나
 이 세션이 QR에 서명하는 키와 다르면 같은 방식으로 QR 없이 끝난다. 이 경우는 `skipBundleCheck`로 넘어가지 않는다(폰의 서명 검증에서 막힌다).
-키는 이 기기에 하나라 어느 폴더에서 빌드했는지는 상관없다. 다른 키가 들었다면 key agent 재시작·`relay-key --rotate`·
+**이 기기에서 같은 OS 사용자로 빌드한 번들만 붙는다.** CI·동료·다른 PC가 빌드한 번들은 키가 달라 항상 거부되니 이 기기에서 다시 빌드해 올린다. 같은 기기라면 어느 폴더에서 빌드했는지는 상관없다. 다른 키가 들었다면 key agent 재시작·`relay-key --rotate`·
 debugger 0.4.2 이하로 빌드한 경우이니 다시 빌드한다(프로젝트에 설치된 `@apps-in-toss/debugger`가 0.4.2 이하면 먼저 올린다). 번들러가 없는 빌드(Unity WebGL 출력 등)는 클라이언트를
 손으로 복사하지 말고 `debugger inject-client <웹 폴더>`로 키와 클라이언트를 넣은 뒤 다시 올린다
 (`../../inject/references/debugger-client.md` 6-B절). 버전 기준과 이전 절차는
@@ -77,7 +77,7 @@ relay TOTP 거부(close 4401)는 폰 쪽 코드 만료와 다른 문제다. 데�
 | 이 QR로는 연결할 수 없어요. 새 QR을 스캔하세요. | `blocked-opt-in` / `blocked-invalid-relay` / `blocked-auth` / `blocked-relay-signature` / `code-expired` | `__ait_debug_status`로 어느 값인지 읽는다. 대부분 `start_attach`가 알려 준 새 QR을 스캔하면 된다. `blocked-relay-signature`가 반복되면 폰 시계가 몇 분 이상 틀렸거나 링크가 손상된 것일 수 있다. 번들 키가 디버거 키와 다르거나 만료된 경우는 debugger-client 0.4.2부터 아래 두 줄의 문구로 따로 나온다(그 전 버전은 이 문구로 나온다) |
 | 디버거를 0.4.0 이상으로 업데이트한 뒤 새 QR을 스캔하세요. | `blocked-debugger-update` | QR 링크에 세션 인증서(`arc`)가 없다. 0.4.0 미만 디버거가 만든 QR이다. 디버거를 0.4.0 이상으로 올리고 새 QR을 스캔 |
 | 이 디버그 번들의 디버거 키가 만료됐어요. 디버그 번들을 다시 빌드하세요. | `blocked-relay-key-expired` | 번들에 고정된 키가 모두 만료됐다(기본 약 4주. 만료 1주 전에 다음 키가 생기므로 그 뒤에 빌드한 번들은 계속 붙고, key agent가 다시 뜨면(재부팅·로그아웃) 키가 새로 생겨 다시 빌드해야 한다). 디버그 번들을 다시 빌드해 업로드한다. 키는 기기 단위라 어느 폴더에서 빌드해도 같은 키가 들어간다 |
-| 이 번들의 디버거 키(지문 xxxxxxxx)가 지금 디버거의 키와 달라요. 이 기기에서 디버그 번들을 다시 빌드하세요. | `blocked-relay-key-mismatch` | 번들 키가 QR을 서명한 디버거의 키와 다르다. 다른 기기·다른 사용자 계정에서 빌드했거나 `relay-key --rotate` 전에 빌드한 번들이다. 막대의 지문을 `start_attach` 결과나 `npx debugger relay-key`의 지문과 대조하고, 이 기기에서 다시 빌드해 업로드한다 |
+| 이 번들의 디버거 키(지문 xxxxxxxx)가 지금 디버거의 키와 달라요. 이 기기에서 디버그 번들을 다시 빌드하세요. | `blocked-relay-key-mismatch` | 번들 키가 QR을 서명한 디버거의 키와 다르다. CI·동료·다른 PC·다른 사용자 계정에서 빌드했거나 `relay-key --rotate` 전에 빌드한 번들이다. 먼저 이 기기에서 같은 사용자로 디버그 번들을 다시 빌드해 업로드한다. 원인이 헷갈리면 막대의 지문을 `start_attach` 결과나 `npx debugger relay-key`의 지문과 대조한다 |
 | 이 번들에 디버거 키가 없어요. | `blocked-relay-key` | define의 `readRelayPublicKeys`(`@apps-in-toss/debugger/relay-keys`)가 빈 배열을 줬거나 키가 만료된 것이다. 디버그 번들을 다시 빌드해 업로드 |
 | 이 화면에서는 디버거를 쓸 수 없어요. / 디버거와 debugger-client 버전이 맞지 않아요. | `relay-origin-rejected` / `relay-version-mismatch` | relay가 연결을 거부했다(close 4403 / 4426). 4426은 디버거와 debugger-client 중 오래된 쪽을 올리고 새 QR을 스캔 |
 | 디버거에 연결하는 중이에요… / 디버거에 연결됐어요. | `connecting` / `connected` | 잠시 기다린다(`connected`는 3초 뒤 자동 숨김) |

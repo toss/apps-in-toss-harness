@@ -224,6 +224,8 @@ candidate scheme URL이 없으면 5-B에서 빌드 → console MCP
 
 ### 5-B. candidate 번들 준비
 
+**제약**: 이 디버거 세션에 붙는 번들은 이 기기에서 같은 OS 사용자로 빌드한 디버그 번들뿐이다. CI·동료·다른 PC·다른 사용자 계정이 빌드한 번들은 박힌 키가 달라 폰이 거부한다. 이미 올라가 있는 번들이라도 출처가 이 기기가 아니면 이 기기에서 다시 빌드해 올린다.
+
 환경 3 attach에는 이미 올라가 있는 candidate scheme URL이 필요하다.
 
 candidate scheme URL이 없으면 에이전트는 이 자리에서 직접 후보 빌드→등록→업로드를 진행한다:
@@ -290,9 +292,7 @@ WebView가 deep-link를 열어 in-app gate를 통과하고 relay에 attach.
 호환되는 버전이어도 폰에 올린 번들은 업그레이드한 뒤에 빌드한 것이어야 한다. `start_attach`는 프로젝트의
 빌드 산출물(`dist/` 등과 `*.ait`)과 `.ait-debug-deployments.json`의 마지막 디버그 빌드 기록도 읽어, 거부되는 클라이언트가
 들어 있으면 같은 방식으로 QR을 발급하지 않는다. **클라이언트 패키지를 옮기거나 올린 뒤에는 `start_attach` 전에 반드시
-`/ait:test-on-device`(디버그 빌드)로 다시 빌드해 올린다.** 폰의 번들이 이미 최신임을 아는 경우(다른 PC에서 올림 등)에만
-`start_attach`에 `skipBundleCheck: true`를 준다. 번들에 박힌 debugger 키가 이 세션의 서명 키와 다르다는 오류에는
-`skipBundleCheck`를 쓰지 않는다(건너뛰어도 폰의 서명 검증에서 막힌다). 다시 빌드해 올린다. relay 키는 이 기기(사용자 계정)에
+`/ait:test-on-device`(디버그 빌드)로 다시 빌드해 올린다.** `skipBundleCheck: true`는 이 기기에서 올린 번들이 이미 최신임을 아는 경우에만 `start_attach`에 준다. 다른 PC·CI·다른 사용자 계정에서 올린 번들에는 쓰지 않는다(건너뛰어도 폰의 서명 검증에서 막힌다). 번들에 박힌 debugger 키가 이 세션의 서명 키와 다르다는 오류도 마찬가지로 이 기기에서 다시 빌드해 올린다. relay 키는 이 기기(사용자 계정)에
 하나라 어느 폴더에서 빌드해도 같은 키가 들어가므로, 같은 앱을 여러 폴더에서 빌드한 번들도 한 세션에서 번갈아 붙일 수 있다.
 번들과 세션이 같은 키인지는 `start_attach` 결과 끝의 "서명 키: 지문 …"과 빌드·`inject-client` 출력의 지문으로 맞춰 본다.
 번들러가 없는 빌드(Unity WebGL 출력 등)에는 `debugger inject-client <웹 폴더>`로

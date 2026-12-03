@@ -271,6 +271,7 @@ export const DEBUG_TOOL_DEFINITIONS = [
       '(QR is the single entry path — no USB cable or platform CLI needed). ' +
       'If the mini-app is ALREADY open in the Toss app, scanning does not reload it with the new relay/at params, ' +
       'so it never attaches and this call waits until it times out: tell the user to close the mini-app with the X button first, then scan.\n\n' +
+      'Constraint: only debug bundles built on this machine under the same OS user attach. Bundles built by CI, another machine or another user carry a different relay key and the phone refuses them: rebuild the debug bundle here and upload it.\n\n' +
       'mode (optional): pass "relay-staging" (env 3) to switch the active environment first. ' +
       'When omitted, the current relay environment is used as-is (no switch). ' +
       'Passing "local-browser" returns an error — start_attach is relay-only (env 3). ' +
@@ -327,8 +328,8 @@ export const DEBUG_TOOL_DEFINITIONS = [
           type: 'boolean',
           description:
             'Skip the check that the debug build uploaded last (recorded in .ait-debug-deployments.json) ' +
-            'was built with a compatible debugger-client. Pass true only when the phone bundle is known to be ' +
-            'current (e.g. uploaded from another machine). Default false.',
+            'was built with a compatible debugger-client. It does not make a bundle built on another machine attach ' +
+            '(the phone still refuses its key). Default false.',
         },
         projectRoot: {
           type: 'string',
