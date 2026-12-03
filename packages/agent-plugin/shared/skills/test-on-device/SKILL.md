@@ -187,6 +187,7 @@ find . -maxdepth 4 \( -name node_modules -o -name .git -o -name Library -o -name
   (프로젝트 build 스크립트 앞에 환경 변수로 준다). 배선이 없으면 `/ait:inject-debugger-client`을
   먼저 안내한다. 번들러가 없는 출력(직접 패키징한 `dist/` 등)은 `debugger inject-client`로 만든다
   (`../inject/references/debugger-client.md` 6-B절). 사용자가 디버깅을 말하지 않았는데 이 변형으로 빌드하지 않는다.
+  디버그 빌드는 `debugger` 세션이 도는 이 기기에서 같은 OS 사용자로 빌드해 올린다. CI·다른 PC·다른 사용자 계정이 만든 번들은 키가 달라 폰에서 거부된다.
   디버그 도구 버전이 `../setup-debugger/references/min-versions.json`의 최소 버전보다 낮은지도
   이 빌드 전에 확인한다(`references/debug-builds.md` 끝 절). 프로젝트에 옛 이름
   `@apps-in-toss/debug-console`이나 `.mcp.json`의 `ait-devtools`가 남아 있으면 "배선 없음"이 아니라

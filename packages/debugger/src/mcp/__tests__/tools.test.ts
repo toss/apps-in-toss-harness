@@ -771,4 +771,16 @@ describe('start_attach tool description — already-open mini-app guidance', () 
   it('documents that an existing dashboard tab is refreshed instead of opening a new one', () => {
     expect(def?.description).toContain('no new tab is opened');
   });
+
+  it('states that only bundles built on this machine under the same OS user attach', () => {
+    expect(def?.description).toContain(
+      'only debug bundles built on this machine under the same OS user attach',
+    );
+    expect(def?.description).toContain('CI, another machine or another user');
+  });
+
+  it('does not offer skipBundleCheck: the pre-QR bundle checks always run', () => {
+    const props = def?.inputSchema.properties as Record<string, unknown>;
+    expect(props.skipBundleCheck).toBeUndefined();
+  });
 });

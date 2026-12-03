@@ -160,8 +160,10 @@ describe('staleBundleMessage', () => {
     expect(text).toContain('번들 1.2');
     expect(text).toContain('@apps-in-toss/debug-console 0.2.0');
     expect(text).toContain('/ait:test-on-device');
-    expect(text).toContain('skipBundleCheck: true');
+    expect(text).not.toContain('skipBundleCheck');
     expect(text).not.toContain('/work');
+    expect(text).not.toContain('다른 PC에서 올린 경우');
+    expect(text).toContain('이 기기에서 다시 빌드해 올리고');
   });
 
   it('explains the older-record case', () => {

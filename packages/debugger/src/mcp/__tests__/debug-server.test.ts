@@ -458,7 +458,7 @@ describe('start_attach — client compatibility', () => {
     ],
   });
 
-  it('issues no QR when the last uploaded debug build holds debug-console, unless skipped', async () => {
+  it('issues no QR when the last uploaded debug build holds debug-console, and ignores a legacy skipBundleCheck argument', async () => {
     const root = project({
       'package.json': { name: 'migrated' },
       'node_modules/@apps-in-toss/debugger-client/package.json': { version: '0.4.0' },
@@ -473,7 +473,7 @@ describe('start_attach — client compatibility', () => {
     expect(text).toContain('QR을 발급하지 않았습니다');
     expect(text).toContain('번들 7');
     expect(text).toContain('@apps-in-toss/debug-console 0.2.0');
-    expect(text).toContain('skipBundleCheck: true');
+    expect(text).not.toContain('skipBundleCheck');
     expect(text).not.toContain('secret-id-must-not-leak');
     expect(text).not.toContain(root);
 
@@ -481,11 +481,13 @@ describe('start_attach — client compatibility', () => {
       getTunnelStatus: () => tunnelUp,
       connection: attachedConn(schemeUrl),
     });
-    const skipped = await client.callTool({
+    // An older agent or skill may still pass the removed option: it is ignored, the check refuses.
+    const legacy = await client.callTool({
       name: 'start_attach',
       arguments: { scheme_url: schemeUrl, projectRoot: root, skipBundleCheck: true },
     });
-    expect(skipped.isError).toBeFalsy();
+    expect(legacy.isError).toBe(true);
+    expect(getContent(legacy)[0]!.text!).toContain('QR을 발급하지 않았습니다');
   });
 
   it('issues no QR when the project holds a legacy client in its built output', async () => {
@@ -498,7 +500,7 @@ describe('start_attach — client compatibility', () => {
     const text = getContent(result)[0]!.text!;
     expect(text).toContain('빌드 산출물(dist/web/main.js)');
     expect(text).toContain('debug-console 0.2.0');
-    expect(text).toContain('skipBundleCheck: true');
+    expect(text).not.toContain('skipBundleCheck');
   });
 
   describe('keys pinned in the built bundle', () => {
@@ -570,6 +572,7 @@ describe('start_attach — client compatibility', () => {
         expect(result.isError).toBeFalsy();
         const text = getContent(result).at(-1)!.text!;
         expect(text).toContain(`서명 키: 지문 ${keyFingerprint(SIGNING)}`);
+        expect(text).toContain('다른 사용자 계정에서 빌드한 번들은 지문이 달라 폰에서 거부');
         expect(text).not.toContain(SIGNING);
       });
 
