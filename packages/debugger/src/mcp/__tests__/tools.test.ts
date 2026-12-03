@@ -779,10 +779,8 @@ describe('start_attach tool description — already-open mini-app guidance', () 
     expect(def?.description).toContain('CI, another machine or another user');
   });
 
-  it('does not advertise skipBundleCheck as a way to attach a bundle from another machine', () => {
-    const props = def?.inputSchema.properties as Record<string, { description: string }>;
-    const skip = props.skipBundleCheck?.description ?? '';
-    expect(skip).not.toContain('uploaded from another machine');
-    expect(skip).toContain('does not make a bundle built on another machine attach');
+  it('does not offer skipBundleCheck: the pre-QR bundle checks always run', () => {
+    const props = def?.inputSchema.properties as Record<string, unknown>;
+    expect(props.skipBundleCheck).toBeUndefined();
   });
 });

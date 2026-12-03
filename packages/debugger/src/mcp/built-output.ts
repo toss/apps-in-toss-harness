@@ -405,9 +405,8 @@ export function installedDebuggerVersion(projectRoot: string): string | null {
 
 /**
  * Error text for `start_attach` when the bundle's pinned keys cannot verify this daemon. No
- * QR was issued. There is no `skipBundleCheck` hint on purpose: a bundle whose key does not
- * match fails the phone's signature check anyway, so skipping this check only moves the
- * failure to the phone.
+ * QR was issued. The fix is always to rebuild the debug bundle on this machine: a bundle whose key
+ * does not match fails the phone's signature check anyway.
  *
  * @param buildHelperVersion - The project's installed `@apps-in-toss/debugger` when it is
  *   {@link LAST_PROJECT_KEY_DEBUGGER} or older: those pin a per-project key, so a bundler

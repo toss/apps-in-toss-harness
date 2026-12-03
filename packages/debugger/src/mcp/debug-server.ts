@@ -108,7 +108,6 @@ import {
 } from './built-output.js';
 import {
   BUNDLE_REBUILD_STEPS,
-  CLIENT_UPDATE_STEPS_WITH_SKIP,
   debugBundleAgeHours,
   inspectDebugBundle,
   oldBundleWarning,
@@ -118,6 +117,7 @@ import type { CdpConnection } from './cdp-connection.js';
 import { ChiiCdpConnection } from './chii-connection.js';
 import { type ChiiRelay, startChiiRelay } from './chii-relay.js';
 import {
+  CLIENT_UPDATE_STEPS,
   compatibleClientNote,
   compatRuleSentence,
   incompatibleClientMessage,
@@ -1231,59 +1231,57 @@ export function createDebugServer(deps: DebugServerDeps): Server {
       // 프로젝트 안의 빌드 산출물(dist 등, *.ait)이나 올려 둔 디버그 빌드의 기록이 거부되는 클라이언트를
       // 담고 있으면 마찬가지로 QR을 발급하지 않는다. 폰이 여는 것은 설치된 패키지가 아니라 그 번들이다.
       let oldBundleNote = '';
-      if (args?.skipBundleCheck !== true) {
-        const bundleRoot = findProjectRoot(
-          typeof rawCompatRoot === 'string' && isAbsolute(rawCompatRoot)
-            ? rawCompatRoot
-            : process.cwd(),
+      const bundleRoot = findProjectRoot(
+        typeof rawCompatRoot === 'string' && isAbsolute(rawCompatRoot)
+          ? rawCompatRoot
+          : process.cwd(),
+      );
+      const built = scanBuiltOutput(bundleRoot);
+      if (built.status === 'refused') {
+        return mcpError(
+          builtOutputRefusedMessage(
+            built,
+            __VERSION__,
+            compat.status === 'compatible' ? BUNDLE_REBUILD_STEPS : CLIENT_UPDATE_STEPS,
+          ),
         );
-        const built = scanBuiltOutput(bundleRoot);
-        if (built.status === 'refused') {
+      }
+      if (built.status === 'ok') {
+        // 비교 대상은 이 세션이 실제로 QR에 서명하는 키다. 서명 키가 아직 없을 때만 key agent가
+        // 가진 이 기기의 키를 읽는다(키는 기기 단위라 bundleRoot는 키를 고르지 않는다).
+        const live =
+          signingKey !== null
+            ? [signingKey]
+            : await (deps.readLiveRelayKeys ?? defaultReadLiveRelayKeys)(bundleRoot);
+        const verdict = judgeBakedKeys(built.keys, live, Math.floor(Date.now() / 1000));
+        if (verdict.status !== 'ok') {
+          const helper = installedDebuggerVersion(bundleRoot);
+          const olderHelper =
+            helper !== null && (compareVersions(helper, LAST_PROJECT_KEY_DEBUGGER) ?? 1) <= 0
+              ? helper
+              : null;
           return mcpError(
-            builtOutputRefusedMessage(
-              built,
-              __VERSION__,
-              compat.status === 'compatible' ? BUNDLE_REBUILD_STEPS : CLIENT_UPDATE_STEPS_WITH_SKIP,
-            ),
+            bakedKeyRefusedMessage(verdict, built.path, built.version, __VERSION__, olderHelper),
           );
         }
-        if (built.status === 'ok') {
-          // 비교 대상은 이 세션이 실제로 QR에 서명하는 키다. 서명 키가 아직 없을 때만 key agent가
-          // 가진 이 기기의 키를 읽는다(키는 기기 단위라 bundleRoot는 키를 고르지 않는다).
-          const live =
-            signingKey !== null
-              ? [signingKey]
-              : await (deps.readLiveRelayKeys ?? defaultReadLiveRelayKeys)(bundleRoot);
-          const verdict = judgeBakedKeys(built.keys, live, Math.floor(Date.now() / 1000));
-          if (verdict.status !== 'ok') {
-            const helper = installedDebuggerVersion(bundleRoot);
-            const olderHelper =
-              helper !== null && (compareVersions(helper, LAST_PROJECT_KEY_DEBUGGER) ?? 1) <= 0
-                ? helper
-                : null;
-            return mcpError(
-              bakedKeyRefusedMessage(verdict, built.path, built.version, __VERSION__, olderHelper),
-            );
-          }
-        }
-        const identity = resolveProjectIdentity(bundleRoot);
-        const bundle = inspectDebugBundle(
-          bundleRoot,
-          identity.source === 'granite' ? identity.label : null,
-        );
-        if (bundle.status === 'stale') {
-          return mcpError(staleBundleMessage(bundle, __VERSION__));
-        }
-        // 키는 기본 4주 뒤 만료된다. 올린 지 그보다 오래된 빌드면 QR은 막지 않고 한 줄만 알린다.
-        const rawScheme = args?.scheme_url;
-        const age = debugBundleAgeHours(
-          bundleRoot,
-          identity.source === 'granite' ? identity.label : null,
-          typeof rawScheme === 'string' ? extractDeploymentId(rawScheme) : null,
-          Date.now(),
-        );
-        if (age !== null) oldBundleNote = `\n\n${oldBundleWarning(age)}`;
       }
+      const identity = resolveProjectIdentity(bundleRoot);
+      const bundle = inspectDebugBundle(
+        bundleRoot,
+        identity.source === 'granite' ? identity.label : null,
+      );
+      if (bundle.status === 'stale') {
+        return mcpError(staleBundleMessage(bundle, __VERSION__));
+      }
+      // 키는 기본 4주 뒤 만료된다. 올린 지 그보다 오래된 빌드면 QR은 막지 않고 한 줄만 알린다.
+      const rawScheme = args?.scheme_url;
+      const age = debugBundleAgeHours(
+        bundleRoot,
+        identity.source === 'granite' ? identity.label : null,
+        typeof rawScheme === 'string' ? extractDeploymentId(rawScheme) : null,
+        Date.now(),
+      );
+      if (age !== null) oldBundleNote = `\n\n${oldBundleWarning(age)}`;
       const compatNote =
         compat.status === 'compatible'
           ? compatibleClientNote(compat.version, __VERSION__)
