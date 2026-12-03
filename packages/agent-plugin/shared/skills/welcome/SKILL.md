@@ -135,7 +135,18 @@ Cursor:
   upgrade-check reference 1단계 규칙대로 비교하고, 낮을 때만 업그레이드 점검을
   제안한다.
 
-그 밖의 에이전트(Codex 등)에서는 `/mcp`·`.mcp.json`·`.cursor/mcp.json`·
+Codex:
+
+- 콘솔 MCP 도구가 안 보이면 인가를 권유한다. Codex에는 `/mcp`가 없다. CLI는
+  `codex mcp login ait-console`, ChatGPT 데스크톱 앱의 Codex 모드는 Settings >
+  MCP servers의 `ait-console`에서 Authenticate를 누르면 브라우저 로그인 창이
+  열린다(실측 2026-12-03, 영어 UI). 플러그인 화면의 "Set up in MCP settings"도
+  같은 화면으로 간다.
+- 직접 등록한 다른 이름의 콘솔 서버(예: `apps-in-toss-console`)가 인가돼 있어도
+  플러그인의 `ait-console`은 따로 인가해야 한다. "이미 인가됨"으로 안내하기 전에
+  `ait-console` 서버에서 온 도구인지 확인한다.
+
+그 밖의 에이전트에서는 `/mcp`·`.mcp.json`·`.cursor/mcp.json`·
 `mcp__` 네이밍이 그대로 오지 않는다 — 그런 환경에서는 이 c 단계 중 확인
 가능한 것만 확인하고 나머지는 조용히 건너뛴다(graceful degrade, `debug`
 skill §5 adapter-note와 동일 패턴).
@@ -246,6 +257,8 @@ Apps in Toss 플러그인이 설치됐습니다.
 콘솔 도구를 쓰려면 먼저 1회 인가가 필요합니다:
   /mcp                  # Claude Code — ait-console 서버를 승인(브라우저 OAuth)
                         #    Cursor는 데스크톱 에디터에서 승인한다 (위 1-c 참고)
+                        #    Codex는 `codex mcp login ait-console`, 데스크톱 앱은
+                        #    Settings > MCP servers > ait-console > Authenticate
 
 기존 프로젝트에 들어가려면:
   /ait:inject-devtools  # 기존 웹 프로젝트에 devtools 주입 (번들러는 프로젝트에서 읽어 정함)
