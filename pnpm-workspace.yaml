@@ -81,9 +81,5 @@ allowBuilds:
 # - blockExoticSubdeps: 전이 의존성이 git·tarball URL을 가리키는 것을 막는다(직접 의존성만 허용).
 # - strictDepBuilds: allowBuilds에 없는 빌드 스크립트 패키지가 생기면 설치를 실패시킨다.
 minimumReleaseAge: 10080
-# 한시 예외(2026-12-01): cross-spawn 7.1.0~7.1.2가 2026-11-28~29에 발행돼 7일 기준에 걸린다. critical advisory
-# GHSA-ghv9-86vm-4v8m의 패치 버전이라 7.1.2만 올린다. 2026-12-06 이후에는 이 항목을 지워도 된다.
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
 blockExoticSubdeps: true
 strictDepBuilds: true
