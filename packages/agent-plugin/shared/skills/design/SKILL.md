@@ -47,7 +47,8 @@ argument-hint: '[screen or request]'
 4. **등록 이미지 자산을 정확한 규격으로 산출한다** — 콘솔 등록(console MCP
    `miniapp_create`)이 소비하는 `./assets/`의 PNG들(logo·thumbnail·세로
    스크린샷 등)을 등록이 검증하는 것과 **동일한 규격**에 맞춘다.
-   로고 등 이 자산은 번들 업로드·토스 앱 QR 테스트에는 필요 없고, 검토 요청
+   로고 등 이 자산은 번들 업로드·토스 앱 QR 테스트에는 필요 없고(앱은
+   `miniapp_create`의 `submitReview=false`로 로고 없이 만들 수 있다), 검토 요청
    (출시) 전까지 채우면 된다(공식 문서 `/guide/operation/console-workspace`
    4·5절). 자산이 없다고 `/ait:test-on-device`를 미루게 하지 않는다.
 
