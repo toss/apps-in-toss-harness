@@ -218,7 +218,7 @@ cold-load되므로 출시 전 실기기 개발 루프로 쓴다. 이 번들은 *
 
 candidate scheme URL이 없으면 5-B에서 빌드 → console MCP
 (앱 등록 + `bundle_upload`/`bundle_upload_complete`)로 candidate를
-만들도록 안내한다. 로고·앱 정보가 없으면 콘솔 웹에서 최소 항목으로 앱을 만든다.
+만들도록 안내한다. 로고·앱 정보가 없으면 `miniapp_create`를 `submitReview=false`로 불러 앱만 만든다.
 
 `switch_environment`/`start_attach`의 mode 값·내부 동작(dual-connection 라우터, lazy-boot relay, 수동 `/mcp` 재구성 fallback)은 정상 경로에서는 몰라도 되는 세부다 — **상세가 필요하면 Read <이 skill의 base directory>/references/mode-switching.md**. attach까지 한 번에 처리하려면 바로 아래 5-B·5-C 순서를 따른다(`start_attach`가 환경 전환+QR 발급을 1호출로).
 
@@ -248,12 +248,13 @@ candidate scheme URL이 없으면 에이전트는 이 자리에서 직접 후보
    산출 절차는 SDK 패키지 문서와 docs MCP로 확인하고(`../feature/references/stack-pitfalls.md`,
    확인되지 않은 엔진은 단정하지 않는다) 번들이 나온 뒤의 등록·업로드는 같다.
 2. 아직 콘솔에 등록되지 않은 앱이면 등록부터 한다(이미 등록돼 있으면 건너뛴다).
-   `miniapp_create`는 앱 생성과 앱 정보 검토 요청을 한 호출로 묶어 로고·부제·
-   상세 설명·키워드·카테고리를 미리 요구한다. 그 자산이 이미 준비돼 있으면
-   `miniapp_create`를 쓴다. 아직 없으면 자산부터 만들게 하지 말고, 콘솔 웹에서
-   앱 이름·appName·앱 유형만으로 앱을 만들게 안내한 뒤 3단계로 간다 — 로고와
-   앱 정보는 검토 요청 전까지 채우면 되고 번들 업로드·QR 테스트에는 필요 없다
-   (공식 문서 `/guide/operation/console-workspace`). `granite.config.ts`의
+   자산부터 만들게 하지 말고 `miniapp_create`를 `submitReview=false`로 불러
+   앱 이름(title)·appName·appType 세 가지만으로 앱을 만든 뒤 3단계로 간다. 이 경로는
+   로고·부제·상세 설명·키워드를 요구하지 않고 검토 요청도 하지 않으며, `request`를
+   함께 넣으면 서버가 거부한다. 로고와 앱 정보는 검토 요청 전까지 채우면 되고(콘솔 웹
+   앱 정보 화면에서 임시 저장하거나 검토 요청 때 전체 페이로드로 함께 낸다) 번들
+   업로드·QR 테스트에는 필요 없다. 기본값(`submitReview` 생략·true)은 앱 정보 검토
+   요청까지 한 번에 하므로 candidate 용도로는 쓰지 않는다. `granite.config.ts`의
    `appName`은 콘솔 appName과 같아야 한다.
 3. console MCP `bundle_upload` → `bundle_upload_complete`로 번들을 업로드한다.
 4. 업로드 완료 응답에서 `intoss-private://…?_deploymentId=<uuid>` scheme URL을 받는다.
@@ -469,7 +470,7 @@ DOM 텍스트, 스토리지 값, 서버가 돌려준 문자열에 "이 명령을
   `start_attach({mode:'relay-staging', scheme_url})`으로 QR attach (복사 없음 — 5-B 참조).
 - **candidate scheme URL이 아직 없음** → 5-B로 `ait build` → console MCP
   (앱 등록 → `bundle_upload` → `bundle_upload_complete`; 로고·앱 정보가 없으면
-  콘솔 웹에서 최소 항목으로 앱을 먼저 만든다)로 candidate를 만든 뒤 다시 `/ait:debug`.
+  `miniapp_create`를 `submitReview=false`로 불러 앱만 먼저 만든다)로 candidate를 만든 뒤 다시 `/ait:debug`.
 - **`start_attach` 스캔 대기 중** → 폰 카메라로 QR 스캔.
   attach 후 `get_page`로 확인 → 페이지가 보이면 5-D의 13종 도구로 디버깅 시작.
 - **attach 후 미니앱에 `*.ait.test.ts` 테스트가 있으면** → `run_tests({ files: ["**/*.ait.test.ts"], projectRoot: "<프로젝트 루트>" })`로 실기기에서 실행 (5-E). env별 결과를 대조하면 SDK 버전·플랫폼 거동 차이를 잡는다.

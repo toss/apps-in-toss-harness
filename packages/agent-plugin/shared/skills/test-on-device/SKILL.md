@@ -42,7 +42,7 @@ argument-hint: ''
   안내 후 중단.
 - **콘솔 MCP(`ait-console`) 인가가 1회 필요하다** — `/mcp`에서 승인한다.
   인가되지 않았으면 그 안내만 하고 중단한다.
-- **콘솔에 등록된 앱이 있어야 한다.** 없으면 `miniapp_create`로 1회 등록한다
+- **콘솔에 등록된 앱이 있어야 한다.** 없으면 `miniapp_create`(`submitReview=false`)로 1회 만든다
   (아래 2 — 이미 있으면 절대 새로 만들지 않는다).
 - **아이콘이 비어 있어도 `ait build`는 실패하지 않는다.** 3.x
   (`apps-in-toss.config.ts`) 스키마에는 `brand.icon`이 아예 없고(CLI 3.x
@@ -110,9 +110,12 @@ API 문서의 CORS 절을 getPage로 읽어 맞춘다. 서버 코드 자체를 �
    없으면 URL 문제가 아니라 계정 문제이므로, 다른 계정으로 `/mcp` 재인가가
    필요하다고 안내한다.
 2. 대상 앱의 현재 상태를 `miniapp_get_status`로 확인한다.
-3. 콘솔에 앱이 아직 없을 때만 `miniapp_create`로 등록한다. **테스트를 이유로
-   앱을 새로 만들지 않는다** — 등록은 서버가 새 miniAppId를 발급하는 비가역
-   동작이고, 같은 앱은 계속 재사용한다.
+3. 콘솔에 앱이 아직 없을 때만 `miniapp_create`를 `submitReview=false`로 불러
+   `title`·`appName`·`appType`만으로 앱을 만든다. 이 경로는 로고·앱 정보를 요구하지
+   않고 검토 요청도 하지 않으며, `request`를 함께 넣으면 서버가 거부한다. 로고·앱
+   정보는 검토 요청 때(콘솔 웹, 또는 `initial_review_submit` 전체 페이로드) 채운다.
+   **테스트를 이유로 앱을 새로 만들지 않는다** — 생성은 서버가 새 miniAppId를
+   발급하는 비가역 동작이고, 같은 앱은 계속 재사용한다.
 
 ### 3. 번들 빌드
 
